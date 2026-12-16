@@ -99,12 +99,15 @@ int main()
     }
 
     // ---- 3. render the editor with a music-like test signal ----
-    for (int pass = 0; pass < 2; ++pass)
+    // passes 0-1 dark theme, 2-3 light theme
+    for (int pass = 0; pass < 4; ++pass)
     {
+        Palette::setLight (pass >= 2);
+        Palette::savePreference();   // the editor opens with the saved theme
         SpektreProcessor p;
         p.setPlayConfigDetails (2, 2, sr, 512);
         p.prepareToPlay (sr, 512);
-        Settings s; s.spectrogram = pass == 1; s.mode = pass == 1 ? 3 : 0;
+        Settings s; s.spectrogram = pass % 2 == 1; s.mode = pass % 2 == 1 ? 3 : 0;
         p.setSettings (s);
         std::unique_ptr<SpektreEditor> ed (static_cast<SpektreEditor*> (p.createEditor()));
         ed->setSize (1280, 720);
@@ -123,7 +126,8 @@ int main()
             juce::Thread::sleep (16);   // real time, so readouts refresh and peak hold decays
         }
         auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.5f);
-        juce::File out (pass == 0 ? "/tmp/claude-0/vst-line.png" : "/tmp/claude-0/vst-bars-sg.png");
+        juce::File out = juce::File::getCurrentWorkingDirectory()
+                           .getChildFile (juce::String (pass % 2 == 0 ? "vst-line" : "vst-bars-sg") + (pass >= 2 ? "-light" : "") + ".png");
         out.deleteFile();
         juce::FileOutputStream os (out);
         juce::PNGImageFormat().writeImageToStream (img, os);

@@ -1,18 +1,18 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <juce_data_structures/juce_data_structures.h>
 
-// Palette and type from the web version
+// Palette and type from the web version. Dark by default; setLight() switches every colour.
+// The choice is a user preference shared by all instances (not saved in the project).
 namespace Palette
 {
-    const juce::Colour bg     { 0xff0a0d13 };
-    const juce::Colour panel  { 0xff10151e };
-    const juce::Colour edge   { 0xff232b3a };
-    const juce::Colour edgeHi { 0xff3a4558 };
-    const juce::Colour fg     { 0xffdfe4ee };
-    const juce::Colour muted  { 0xff7f8a9e };
-    const juce::Colour trace  { 0xffffb547 };
-    const juce::Colour hold   { 0xff7fd3ff };
-    const juce::Colour warn   { 0xffff7a66 };
+    inline juce::Colour bg, panel, edge, edgeHi, fg, muted, trace, hold, warn, ledOff;
+    inline bool light = false;
+    inline int generation = 0;          // bumped on every switch, so open editors can follow
+
+    void setLight (bool isLight);
+    bool loadPreference();              // last saved choice (false = dark)
+    void savePreference();
 }
 
 struct Fonts
@@ -25,6 +25,7 @@ class SpektreLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
     SpektreLookAndFeel();
+    void applyPalette();   // re-read Palette after a theme switch
 
     juce::Font getComboBoxFont (juce::ComboBox&) override;
     juce::Font getPopupMenuFont() override;
@@ -46,4 +47,12 @@ class WindowButtonsLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
     juce::Button* createDocumentWindowButton (int buttonType) override;
+};
+
+// Header button that switches the theme: shows a moon in the dark theme, a sun in the light one.
+class ThemeButton : public juce::Button
+{
+public:
+    ThemeButton() : juce::Button ("Theme") { setTooltip ("Switch light / dark theme"); }
+    void paintButton (juce::Graphics&, bool over, bool down) override;
 };

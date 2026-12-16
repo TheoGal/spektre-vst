@@ -27,7 +27,53 @@ juce::Font Fonts::mono (float h, bool semibold)
     return juce::Font (juce::FontOptions (semibold ? tf().monoSemi : tf().monoReg).withHeight (h));
 }
 
+namespace Palette
+{
+    void setLight (bool isLight)
+    {
+        light = isLight;
+        ++generation;
+        if (isLight)
+        {
+            bg = juce::Colour (0xffeef1f5); panel = juce::Colour (0xffffffff); edge = juce::Colour (0xffd3d9e3);
+            edgeHi = juce::Colour (0xffaeb8c8); fg = juce::Colour (0xff1b2130); muted = juce::Colour (0xff5f6b7e);
+            trace = juce::Colour (0xffb87000); hold = juce::Colour (0xff1b86c4); warn = juce::Colour (0xffd4432f);
+            ledOff = juce::Colour (0xffc9d0db);
+        }
+        else
+        {
+            bg = juce::Colour (0xff0a0d13); panel = juce::Colour (0xff10151e); edge = juce::Colour (0xff232b3a);
+            edgeHi = juce::Colour (0xff3a4558); fg = juce::Colour (0xffdfe4ee); muted = juce::Colour (0xff7f8a9e);
+            trace = juce::Colour (0xffffb547); hold = juce::Colour (0xff7fd3ff); warn = juce::Colour (0xffff7a66);
+            ledOff = juce::Colour (0xff2b3444);
+        }
+    }
+
+    static juce::PropertiesFile& prefs()
+    {
+        static juce::PropertiesFile file = []
+        {
+            juce::PropertiesFile::Options o;
+            o.applicationName = "Spektre";
+            o.folderName = "Spektre";
+            o.filenameSuffix = ".settings";
+            o.osxLibrarySubFolder = "Application Support";
+            return juce::PropertiesFile (o);
+        }();
+        return file;
+    }
+
+    bool loadPreference()  { return prefs().getValue ("theme", "dark") == "light"; }
+    void savePreference()  { prefs().setValue ("theme", light ? "light" : "dark"); prefs().saveIfNeeded(); }
+}
+
 SpektreLookAndFeel::SpektreLookAndFeel()
+{
+    if (Palette::generation == 0) Palette::setLight (false);
+    applyPalette();
+}
+
+void SpektreLookAndFeel::applyPalette()
 {
     using namespace Palette;
     setColour (juce::ResizableWindow::backgroundColourId, bg);
@@ -98,7 +144,7 @@ void SpektreLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& 
         g.setColour (Palette::trace.withAlpha (0.35f));
         g.fillEllipse (x - 3, y - 3, d + 6, d + 6);
     }
-    g.setColour (on ? Palette::trace : juce::Colour (0xff2b3444));
+    g.setColour (on ? Palette::trace : Palette::ledOff);
     g.fillEllipse (x, y, d, d);
 }
 
@@ -174,4 +220,42 @@ void SpektreLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, int 
     g.setColour (Palette::trace);
     g.fillRoundedRectangle (x0, cy - 2.0f, pos - x0, 4.0f, 2.0f);
     g.fillEllipse (pos - 7.0f, cy - 7.0f, 14.0f, 14.0f);
+}
+
+void ThemeButton::paintButton (juce::Graphics& g, bool over, bool down)
+{
+    auto r = getLocalBounds().toFloat().reduced (0.5f);
+    g.setColour (down ? Palette::edge : Palette::panel);
+    g.fillRoundedRectangle (r, 4.0f);
+    g.setColour (over ? Palette::edgeHi : Palette::edge);
+    g.drawRoundedRectangle (r, 4.0f, 1.0f);
+
+    const auto c = r.getCentre();
+    const float s = juce::jmin (r.getWidth(), r.getHeight()) * 0.5f;
+    g.setColour (over ? Palette::trace : Palette::fg);
+    if (Palette::light)
+    {
+        // sun: disc and eight rays
+        const float d = s * 0.42f;
+        g.fillEllipse (c.x - d, c.y - d, 2 * d, 2 * d);
+        for (int i = 0; i < 8; ++i)
+        {
+            const float a = juce::MathConstants<float>::twoPi * (float) i / 8.0f;
+            const auto dir = juce::Point<float> (std::cos (a), std::sin (a));
+            g.drawLine ({ c + dir * (s * 0.62f), c + dir * (s * 0.86f) }, 1.6f);
+        }
+    }
+    else
+    {
+        // moon: a disc with a smaller offset disc painted over it in the button colour
+        const float d = s * 0.6f;
+        juce::Path moon;
+        moon.addEllipse (c.x - d, c.y - d, 2 * d, 2 * d);
+        g.fillPath (moon);
+        g.saveState();
+        g.reduceClipRegion (moon);
+        g.setColour (down ? Palette::edge : Palette::panel);
+        g.fillEllipse (c.x - d * 0.3f, c.y - d * 1.35f, 2 * d, 2 * d);
+        g.restoreState();
+    }
 }

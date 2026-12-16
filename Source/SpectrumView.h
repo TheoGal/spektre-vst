@@ -13,6 +13,7 @@ public:
     void setActive (bool hasSignal) { active = hasSignal; }
     void update (const Analyzer& a, float dtSeconds, bool frozen);   // after each analysis frame
     void resetHold();
+    void themeChanged();   // after Palette::setLight
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -28,6 +29,7 @@ private:
     struct Band { float fc, lo, hi; };
 
     void layoutPlot();
+    void buildLut();
     void drawGrid (juce::Graphics&);
     void buildBands();
     float xOfF (float f) const;

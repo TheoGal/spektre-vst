@@ -8,6 +8,8 @@
 SpektreEditor::SpektreEditor (SpektreProcessor& p)
     : AudioProcessorEditor (p), proc (p), settings (p.getSettings())
 {
+    // theme: the user's last choice, shared by every Spektre window
+    if (Palette::loadPreference() != Palette::light) Palette::setLight (! Palette::light);
     setLookAndFeel (&lnf);
 
    #if JucePlugin_Build_Standalone
@@ -51,6 +53,13 @@ SpektreEditor::SpektreEditor (SpektreProcessor& p)
     freezeButton.onClick = [this] { frozen = freezeButton.getToggleState(); };
     addAndMakeVisible (freezeButton);
 
+    themeButton.onClick = []
+    {
+        Palette::setLight (! Palette::light);
+        Palette::savePreference();
+    };
+    addAndMakeVisible (themeButton);
+
     readouts[0] = { "Peak freq", "-", true };
     readouts[1] = { "Note", "-" };
     readouts[2] = { "Peak level", "-", true };
@@ -58,6 +67,7 @@ SpektreEditor::SpektreEditor (SpektreProcessor& p)
     readouts[4] = { "Sample peak", "-" };
     readouts[5] = { "Resolution", "-" };
 
+    applyTheme();
     view.setSettings (settings);
     view.setActive (true);
     settingsChanged();
@@ -108,6 +118,15 @@ void SpektreEditor::settingsChanged()
     repaint (readoutArea);
 }
 
+void SpektreEditor::applyTheme()
+{
+    themeGeneration = Palette::generation;
+    lnf.applyPalette();
+    view.themeChanged();
+    sendLookAndFeelChange();   // combo boxes, labels and popups pick up the new colours
+    repaint();
+}
+
 void SpektreEditor::parentHierarchyChanged()
 {
     // Standalone app only: once we're inside JUCE's window, give it the bright title-bar
@@ -129,6 +148,8 @@ bool SpektreEditor::keyPressed (const juce::KeyPress& k)
 
 void SpektreEditor::timerCallback()
 {
+    if (themeGeneration != Palette::generation) applyTheme();   // switched here or in another window
+
     const double now = juce::Time::getMillisecondCounterHiRes() * 0.001;
     const float dt = lastTick > 0 ? (float) juce::jmin (0.1, now - lastTick) : 0.0f;
     lastTick = now;
@@ -200,6 +221,7 @@ void SpektreEditor::resized()
 {
     auto r = getLocalBounds().reduced (12, 8);
     headerArea = r.removeFromTop (30);
+    themeButton.setBounds (headerArea.withLeft (headerArea.getRight() - 30).withSizeKeepingCentre (30, 26));
     r.removeFromTop (6);
     readoutArea = r.removeFromTop (44);
     r.removeFromTop (8);
