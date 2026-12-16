@@ -203,7 +203,7 @@ void SpektreEditor::paint (juce::Graphics& g)
     for (size_t i = 0; i < readouts.size(); ++i)
     {
         auto c = juce::Rectangle<float> (r.getX() + 1 + i * cw + (i ? 0.5f : 0.0f), r.getY() + 1, cw - (i ? 0.5f : 0.0f), r.getHeight() - 2);
-        g.setColour (Palette::panel);
+        g.setColour (Palette::ctl);
         g.fillRect (c);
         auto t = c.reduced (10, 5);
         g.setColour (Palette::muted);

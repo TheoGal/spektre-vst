@@ -35,14 +35,14 @@ namespace Palette
         ++generation;
         if (isLight)
         {
-            bg = juce::Colour (0xffeef1f5); panel = juce::Colour (0xffffffff); edge = juce::Colour (0xffd3d9e3);
-            edgeHi = juce::Colour (0xffaeb8c8); fg = juce::Colour (0xff1b2130); muted = juce::Colour (0xff5f6b7e);
+            bg = juce::Colour (0xffd2e3f5); panel = juce::Colour (0xffffffff); ctl = juce::Colour (0xfff2f7fd);
+            edge = juce::Colour (0xffb8cce4); edgeHi = juce::Colour (0xff90a8c8); fg = juce::Colour (0xff1b2130); muted = juce::Colour (0xff5f6b7e);
             trace = juce::Colour (0xffb87000); hold = juce::Colour (0xff1b86c4); warn = juce::Colour (0xffd4432f);
-            ledOff = juce::Colour (0xffc9d0db);
+            ledOff = juce::Colour (0xffc3d0e0);
         }
         else
         {
-            bg = juce::Colour (0xff0a0d13); panel = juce::Colour (0xff10151e); edge = juce::Colour (0xff232b3a);
+            bg = juce::Colour (0xff0a0d13); panel = juce::Colour (0xff10151e); ctl = panel; edge = juce::Colour (0xff232b3a);
             edgeHi = juce::Colour (0xff3a4558); fg = juce::Colour (0xffdfe4ee); muted = juce::Colour (0xff7f8a9e);
             trace = juce::Colour (0xffffb547); hold = juce::Colour (0xff7fd3ff); warn = juce::Colour (0xffff7a66);
             ledOff = juce::Colour (0xff2b3444);
@@ -77,16 +77,16 @@ void SpektreLookAndFeel::applyPalette()
 {
     using namespace Palette;
     setColour (juce::ResizableWindow::backgroundColourId, bg);
-    setColour (juce::ComboBox::backgroundColourId, panel);
+    setColour (juce::ComboBox::backgroundColourId, ctl);
     setColour (juce::ComboBox::outlineColourId, edge);
     setColour (juce::ComboBox::textColourId, fg);
     setColour (juce::ComboBox::arrowColourId, muted);
-    setColour (juce::PopupMenu::backgroundColourId, panel);
+    setColour (juce::PopupMenu::backgroundColourId, ctl);
     setColour (juce::PopupMenu::textColourId, fg);
     setColour (juce::PopupMenu::highlightedBackgroundColourId, edge);
     setColour (juce::PopupMenu::highlightedTextColourId, trace);
-    setColour (juce::TextButton::buttonColourId, panel);
-    setColour (juce::TextButton::buttonOnColourId, panel);
+    setColour (juce::TextButton::buttonColourId, ctl);
+    setColour (juce::TextButton::buttonOnColourId, ctl);
     setColour (juce::TextButton::textColourOffId, fg);
     setColour (juce::TextButton::textColourOnId, trace);
     setColour (juce::Label::textColourId, muted);
@@ -103,7 +103,7 @@ juce::Font SpektreLookAndFeel::getLabelFont (juce::Label& l)       { return l.ge
 void SpektreLookAndFeel::drawComboBox (juce::Graphics& g, int w, int h, bool, int, int, int, int, juce::ComboBox& box)
 {
     const auto r = juce::Rectangle<float> (0, 0, (float) w, (float) h).reduced (0.5f);
-    g.setColour (Palette::panel);
+    g.setColour (Palette::ctl);
     g.fillRoundedRectangle (r, 4.0f);
     g.setColour (box.isMouseOver (true) ? Palette::edgeHi : Palette::edge);
     g.drawRoundedRectangle (r, 4.0f, 1.0f);
@@ -124,7 +124,7 @@ void SpektreLookAndFeel::positionComboBoxText (juce::ComboBox& box, juce::Label&
 
 void SpektreLookAndFeel::drawPopupMenuBackground (juce::Graphics& g, int w, int h)
 {
-    g.fillAll (Palette::panel);
+    g.fillAll (Palette::ctl);
     g.setColour (Palette::edge);
     g.drawRect (0, 0, w, h);
 }
@@ -133,7 +133,7 @@ void SpektreLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& 
 {
     const auto r = b.getLocalBounds().toFloat().reduced (0.5f);
     const bool on = b.getToggleState();
-    g.setColour (down ? Palette::edge : Palette::panel);
+    g.setColour (down ? Palette::edge : Palette::ctl);
     g.fillRoundedRectangle (r, 4.0f);
     g.setColour (on ? Palette::trace : over ? Palette::edgeHi : Palette::edge);
     g.drawRoundedRectangle (r, 4.0f, 1.0f);
@@ -225,7 +225,7 @@ void SpektreLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, int 
 void ThemeButton::paintButton (juce::Graphics& g, bool over, bool down)
 {
     auto r = getLocalBounds().toFloat().reduced (0.5f);
-    g.setColour (down ? Palette::edge : Palette::panel);
+    g.setColour (down ? Palette::edge : Palette::ctl);
     g.fillRoundedRectangle (r, 4.0f);
     g.setColour (over ? Palette::edgeHi : Palette::edge);
     g.drawRoundedRectangle (r, 4.0f, 1.0f);
@@ -254,7 +254,7 @@ void ThemeButton::paintButton (juce::Graphics& g, bool over, bool down)
         g.fillPath (moon);
         g.saveState();
         g.reduceClipRegion (moon);
-        g.setColour (down ? Palette::edge : Palette::panel);
+        g.setColour (down ? Palette::edge : Palette::ctl);
         g.fillEllipse (c.x - d * 0.3f, c.y - d * 1.35f, 2 * d, 2 * d);
         g.restoreState();
     }

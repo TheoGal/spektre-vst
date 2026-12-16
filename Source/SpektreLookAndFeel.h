@@ -6,7 +6,8 @@
 // The choice is a user preference shared by all instances (not saved in the project).
 namespace Palette
 {
-    inline juce::Colour bg, panel, edge, edgeHi, fg, muted, trace, hold, warn, ledOff;
+    // panel: the plot window. ctl: buttons, menus and the readout strip.
+    inline juce::Colour bg, panel, ctl, edge, edgeHi, fg, muted, trace, hold, warn, ledOff;
     inline bool light = false;
     inline int generation = 0;          // bumped on every switch, so open editors can follow
 
