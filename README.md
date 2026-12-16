@@ -23,6 +23,7 @@ Im into web developing the last 10 years but this app was 100% vibe-coded with C
 - **Spectrogram:** an optional scrolling view under the main plot.
 - **Cursor readout:** hover the plot for frequency, level and note.
 - **Remembers its view:** settings are saved with your project, per plugin instance.
+- **Light and dark theme:** switch with the moon / sun button; the choice applies to every Spektre window and is remembered.
 
 ### dB/oct slope setting
 

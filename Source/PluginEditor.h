@@ -20,6 +20,7 @@ public:
 
 private:
     void settingsChanged();
+    void applyTheme();
     void addCombo (juce::ComboBox& box, juce::Label& label, const juce::String& title,
                    std::initializer_list<std::pair<int, juce::String>> items, int selected);
 
@@ -34,6 +35,8 @@ private:
     juce::ComboBox fftBox, modeBox, slopeBox, peakBox, rangeBox, chanBox;
     juce::Label fftLabel, modeLabel, slopeLabel, peakLabel, rangeLabel, chanLabel, smoothLabel;
     juce::Slider smoothSlider;
+    ThemeButton themeButton;
+    int themeGeneration = -1;
     juce::TextButton sgButton { "Spectrogram" }, freezeButton { "Freeze" };
 
     struct Readout { juce::String title, value; bool key = false; };

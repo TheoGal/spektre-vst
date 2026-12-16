@@ -5,9 +5,20 @@ static constexpr float fMin = 20.0f;
 
 SpectrumView::SpectrumView()
 {
-    // spectrogram colour map: ink -> navy -> magenta -> amber -> cream
-    const struct { float t; juce::uint32 c; } stops[] = {
+    buildLut();
+    setOpaque (true);
+}
+
+void SpectrumView::buildLut()
+{
+    // spectrogram colour map. Dark: ink -> navy -> magenta -> amber -> cream.
+    // Light: paper -> pale blue -> violet -> orange -> dark brown.
+    struct Stop { float t; juce::uint32 c; };
+    static const Stop dark[] = {
         { 0.00f, 0xff0a0d13 }, { 0.28f, 0xff182656 }, { 0.52f, 0xff8c2c76 }, { 0.78f, 0xffffa03c }, { 1.00f, 0xfffff6e0 } };
+    static const Stop lite[] = {
+        { 0.00f, 0xffffffff }, { 0.28f, 0xffb4cdf0 }, { 0.52f, 0xff7846aa }, { 0.78f, 0xffd75f14 }, { 1.00f, 0xff5a1e00 } };
+    const Stop* stops = Palette::light ? lite : dark;
     for (int i = 0; i < 256; ++i)
     {
         const float t = i / 255.0f;
@@ -16,7 +27,13 @@ SpectrumView::SpectrumView()
         const float u = (t - stops[j].t) / (stops[j + 1].t - stops[j].t);
         sgLut[i] = juce::Colour (stops[j].c).interpolatedWith (juce::Colour (stops[j + 1].c), u);
     }
-    setOpaque (true);
+}
+
+void SpectrumView::themeChanged()
+{
+    buildLut();
+    layoutPlot();   // restarts the spectrogram on the new background
+    repaint();
 }
 
 /* ---------- formatting ---------- */
@@ -84,7 +101,7 @@ void SpectrumView::layoutPlot()
         sgImage = juce::Image (juce::Image::RGB, juce::jmax (1, sgArea.getWidth()), juce::jmax (1, sgArea.getHeight()),
                                true, juce::SoftwareImageType());
         juce::Graphics g (sgImage);
-        g.fillAll (Palette::bg);
+        g.fillAll (sgLut[0]);
     }
     else sgImage = {};
 }
